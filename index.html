@@ -365,7 +365,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'
 hot?.snapshot?.(()=>({tab:view.tab,date:view.date}));
 const boot=d=>{if(d?.tab)view.tab=d.tab;if(d?.date)view.date=d.date;drawPre();stopT();render()};
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 }
 </script>
 </body>
