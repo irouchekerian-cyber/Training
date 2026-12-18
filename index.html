@@ -218,7 +218,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const KEY='prog8-v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.start)S={start:iso(monday(today())),logs:{},recs:[],rest:90,u:0};
+if(!S||!S.start)S={start:'2026-12-21',logs:{},recs:[],rest:90,u:0,m1:1};
+if(!S.m1){if(S.start==='2026-12-14')S.start='2026-12-21';S.m1=1}
 S.logs=S.logs||{};S.recs=S.recs||[];
 let view={tab:'jour',date:iso(today())};
 const hot=window.claude?.hot;
