@@ -58,7 +58,7 @@ section[hidden]{display:none}
 .ex.fin{border-color:var(--blue)}
 .exh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .exh h3{font-size:20px;font-weight:500}
-.exh .tg{font-weight:700;color:var(--red2);white-space:nowrap;font-size:15px}
+.exh .tg{flex:none;font-weight:700;color:var(--red2);white-space:nowrap;font-size:15px}
 .tip{color:var(--mute);font-size:14px;margin:4px 0 0}
 .sub{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}
 .sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -157,6 +157,7 @@ const MOB_SH='5 à 10 min de mobilité épaules et hanches';
 const MOB_SHL=['Balle de tennis sur les pectoraux contre un mur : 45 s par côté','Glissements de bras au mur (wall slides) : 10','Moulin allongé sur le côté (windmill), regard suit la main : 6 par côté','Dislocations d\'épaules à l\'élastique, bras tendus : 10','Écartés d\'élastique bras tendus (pull-apart) : 15','Rotations thoraciques à quatre pattes, main derrière la tête : 8 par côté'];
 const MOB_KICK=['Équilibre sur une jambe, bras croisés, yeux fermés : 3 × 20 s par jambe (objectif de Don Heatrick : 20 s)','Teep puis kick lents, une main au mur, orteils agrippés au sol, gainage serré : 6 par jambe, puis 6 à vitesse normale','Kick puis retour en blocage sans poser le pied, et kick suivant : 2 × 30 s par jambe','Clams allongé sur le côté, élastique aux genoux : 2 × 15 par côté','Pas de monstre en élastique (monster walk), genoux vers l\'extérieur : 2 × 10 pas','Kicks hauts progressifs : 10 par jambe, en partant bas et en montant un peu à chaque kick'];
 const MOB_KSTR=['Fléchisseur de hanche en fente basse : 30 s par côté','Ischios, talon sur un banc, dos droit : 30 s par jambe','Adducteurs, debout jambes écartées : 30 s','Grand écart facial assisté : 2 × 30 s','Épaules : écartés d\'élastique bras tendus (pull-apart) : 2 × 15','Épaules : étirement des pectoraux contre un mur : 30 s par côté'];
+const MOB_RED=['Dislocations d\'épaules à l\'élastique : 10','Rotations thoraciques à quatre pattes : 6 par côté','Fente basse avec rotation du buste : 30 s par côté','Pigeon : 30 s par côté'];
 const MOB_ANK=['Équilibre sur une jambe, en tournant la tête : 1 min par côté','Montées sur pointe une jambe, descente lente sur une marche : 10 par côté','Petits sauts sur une jambe avant/arrière puis côté : 10 par direction'];
 const sprintDist=w=>w===4?60:w<=3?60:w<=6?80:100;
 const finisher=w=>w<=2?{s:3,d:'200 m'}:w<=4?{s:2,d:'300 m'}:{s:2,d:'400 m',t:'1 à 2 répétitions selon la forme'};
@@ -175,7 +176,11 @@ const PLAN={
   {id:'oiseau',n:'Oiseau à l\'élastique',s:3,tg:'15-20',rest:60},
   {id:'cou2',n:'Cou',s:2,tg:'10-15',rest:60,tip:'Ponts de lutte ou résistance main/élastique. Jamais de douleur.'},
   {id:'susp',n:'Suspension à la barre (avant-bras)',s:2,tg:'max',sec:1,rest:90},
-  {id:'mob2',n:'Mobilité épaules et hanches',s:1,tg:'5-10 min',sub:MOB_SHL}]}),
+  {id:'c2pal',n:'Abdos : Pallof press à l\'élastique (anti-rotation)',s:3,tg:'10/côté',rest:45,tip:'Élastique accroché sur le côté à hauteur de poitrine. Pousse les mains devant toi, tiens 3 s, reviens : le buste ne tourne pas. Plus dur : recule d\'un pas.'},
+  {id:'c2leg',n:'Abdos : relevés de genoux puis de jambes à la barre',s:3,tg:'8-12',rest:60,tip:'Suspendu, sans balancer. Enroule le bassin en haut, descente lente en 3 s. Genoux pliés au début, jambes tendues quand c\'est facile.'},
+  {id:'c2bird',n:'Abdos : bird dog avec pause',s:3,tg:'10/côté',rest:30,tip:'À quatre pattes, bras et jambe opposés tendus, pause 2 s, dos immobile.'},
+  {id:'c2side',n:'Abdos : planche latérale',s:2,tg:'30-45 s',sec:1,rest:30},
+  {id:'mobr2',n:'Mobilité réduite',s:1,tg:'4 min',sub:MOB_RED}]}),
  4:w=>{const f=finisher(w),sd=sprintDist(w);return{t:'Jambes + sprints',when:'Piste 400 m, 7h, à jeun',tags:['Puissance','Jambes','Cardio'],ex:[
   {id:'echauf',n:'Échauffement',s:1,tg:'10 min',tip:'2 tours lents, mobilité, 2 accélérations de 50 m.'},
   {id:'sprint',n:'Sprints à fond',s:4,tg:sd+' m',rest:120,tip:'Repos 2 min complet entre chaque sprint.'},
@@ -195,7 +200,11 @@ const PLAN={
   {id:'shrug',n:'Haussements d\'épaules chargés',s:3,tg:'12-15',load:1,rest:60,tip:'Parpaing ou sac.'},
   {id:'garde',n:'Tenues isométriques de garde',s:3,tg:'45 s',rest:60,tip:'Bras à hauteur de menton, avec charge légère.'},
   {id:'cou5',n:'Cou',s:2,tg:'10-15',rest:60},
-  {id:'mob5',n:'Mobilité épaules et hanches',s:1,tg:'5-10 min',sub:MOB_SHL}]}),
+  {id:'c5rot',n:'Abdos : rotations à l\'élastique contrôlées',s:3,tg:'8/côté',rest:45,tip:'Hanches face à l\'avant, bras tendus, tourne le buste de l\'élastique vers le centre et un peu au-delà. Retour lent. C\'est la rotation du crochet et du kick.'},
+  {id:'c5dead',n:'Abdos : dead bug',s:3,tg:'10/côté',rest:30,tip:'Sur le dos, bas du dos plaqué au sol, tends bras et jambe opposés lentement sans que le dos décolle.'},
+  {id:'c5plank',n:'Abdos : planche (lestée quand c\'est facile)',s:3,tg:'45-60 s',sec:1,load:1,rest:45},
+  {id:'c5bridge',n:'Abdos : pont fessier une jambe',s:2,tg:'12/côté',rest:30},
+  {id:'mobr5',n:'Mobilité réduite',s:1,tg:'4 min',sub:MOB_RED}]}),
  6:w=>({t:'Endurance + mobilité',when:'Libre',tags:['Aérobie','Souplesse'],ex:[
   {id:'run',n:'Course facile',s:1,tg:'3-5 km',km:1,tip:'Allure où tu peux parler.'},
   {id:'mob6',n:'Étirements statiques',s:1,tg:'8-10 min',sub:MOB_STAT}]}),
@@ -210,11 +219,12 @@ const cardioBoxe=()=>({t:'Cardio boxe',when:'Jour au choix',tags:['Cardio','Tech
  {id:'fract',n:'Fractionné 30 s à fond / 30 s lent',s:8,tg:'30 s',sec:1,rest:30,tip:'Course, montées de genoux ou kicks alternés rapides. 30 s de récup en marchant.'},
  {id:'gainC',n:'Gainage : planche + latérale',s:2,tg:'30-45 s',sec:1,rest:60},
  {id:'couC',n:'Cou',s:2,tg:'10-15',rest:60,tip:'Ponts de lutte ou résistance main/élastique. Jamais de douleur.'},
- {id:'mobstat',n:'Étirements statiques',s:1,tg:'8-10 min',sub:MOB_STAT}]});
+ {id:'hk',n:'Fin de séance : high kicks',s:1,tg:'12 min',sub:MOB_KICK,tip:'Muscles chauds : c\'est le moment. Lent et propre d\'abord, la vitesse ensuite.'},
+ {id:'calme',n:'Étirements + épaules',s:1,tg:'8 min',sub:MOB_KSTR}]});
 const PAUSE_DAYS={'2026-12-21':2,'2026-12-22':'c','2026-12-23':4,'2026-12-24':5,'2026-12-25':'o','2026-12-28':2,'2026-12-29':'c','2026-12-30':4,'2026-12-31':5,'2027-01-01':'o'};
 const optionnel=w=>({...PLAN[6](w),t:'Facultatif : endurance + mobilité',when:'Si tu as envie',opt:1});
 const inPause=k=>k>=PAUSE.from&&k<=PAUSE.to;
-const dayFn=k=>{if(inPause(k)){const p=PAUSE_DAYS[k];return p==='c'?cardioBoxe:p==='o'?optionnel:p!=null?w=>({...PLAN[p](w),when:'Jour au choix'}):null}return PLAN[parse(k).getDay()]};
+const dayFn=k=>{if(inPause(k)){const p=PAUSE_DAYS[k];return p==='c'?cardioBoxe:p==='o'?optionnel:p!=null?w=>{const x=PLAN[p](w);return{...x,when:'Jour au choix',ex:x.ex.filter(e=>!e.id.startsWith('mobr'))}}:null}return PLAN[parse(k).getDay()]};
 const PHASE=[
  {w:[1,2],n:'Mise en route',t:'Commence en bas des fourchettes de reps. Finisher : 3 × 200 m.'},
  {w:[3,4],n:'Montée',t:'Semaine 3 : +1 à 2 reps par série. Semaine 4 allégée : une série de moins par exercice, pas d\'échec. Finisher : 2 × 300 m.'},
@@ -345,7 +355,7 @@ function info(){
  <h2 class="s">Objectif high kick</h2><div class="card">À la fin de la séance Jambes + sprints (12 min) :<ul class="l">${MOB_KICK.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Puis étirements + épaules (8 min)</b><ul class="l">${MOB_KSTR.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="tip">Sources : Don Heatrick (préparateur physique niveau 4, ex-combattant pro de Muay Thaï), Franchini et Herrera-Valenzuela 2021 (souplesse en sports de combat : dynamique avant, statique 15-30 s après), Evolve MMA, Sean Fagan (Muay Thai Guy).</p></div>
  <h2 class="s">Mobilité pour les kicks</h2>
  <div class="card"><b>Avant la séance (5 min)</b><ul class="l">${MOB_DYN.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Après la séance (8-10 min)</b><ul class="l">${MOB_STAT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
- <h2 class="s">Mobilité épaules et hanches</h2><div class="card">5 à 10 min à la fin des séances Tirage et Poussée.<ul class="l">${MOB_SHL.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <h2 class="s">Abdos et mobilité : la répartition</h2><div class="card"><ul class="l"><li><b>Mobilité complète</b> (high kicks + étirements + épaules) : à la fin de Jambes + sprints. Pendant la pause boxe, aussi à la fin du Cardio boxe.</li><li><b>Abdos</b> à la fin de Tirage et de Poussée, suivis d'une <b>mobilité réduite</b> de 4 min en semaine normale (pas de mobilité réduite pendant la pause boxe).</li></ul><b>Mobilité réduite</b><ul class="l">${MOB_RED.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="tip">Abdos façon combattant : du gainage, de l'anti-rotation et des rotations contrôlées plutôt que des crunchs. Une étude sur 20 boxeurs pros (Brown et al., Université d'East London) : +24 % de puissance du direct arrière après 6 semaines de ce type de gainage, contre beaucoup moins avec des abdos classiques. Dosage Boxing Science : 3-4 séries de 8-10 reps par côté.</p></div>
  <h2 class="s">Chevilles</h2><div class="card">5 min dans la séance Jambes + sprints.<ul class="l">${MOB_ANK.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="tip">Exercices tirés des conseils de préparateurs de sports de combat : Evolve MMA, Boxing Science, Ubud Muay Thai, Mend (kiné, entorses en Muay Thaï).</p></div>
  <h2 class="s">Cou</h2><div class="card">3 fois par semaine, 5 à 10 min après la séance : ponts de lutte, résistance avec la main ou l'élastique. Progression douce, jamais de douleur, jamais de kettlebell sur le cou.</div>
  <h2 class="s">Nutrition</h2><div class="card"><ul class="l"><li><b>Avant 7h :</b> à jeun, eau et éventuellement un café.</li><li><b>Après :</b> gros petit-déjeuner protéiné.</li><li><b>Protéines :</b> 1,6 à 2 g par kg de poids de corps par jour.</li></ul></div>
