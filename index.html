@@ -155,6 +155,8 @@ const MOB_DYN=['Balancements de jambe avant/arrière puis latéraux : 15 par jam
 const MOB_STAT=['Lézard avec rotation du buste : 30 s par côté','Pigeon : 30 s par côté','Papillon : 2 × 30 s','Ischios (jambe tendue, buste vers l\'avant) : 2 × 30 s','Grand écart facial assisté : 2 × 30 s'];
 const MOB_SH='5 à 10 min de mobilité épaules et hanches';
 const MOB_SHL=['Balle de tennis sur les pectoraux contre un mur : 45 s par côté','Glissements de bras au mur (wall slides) : 10','Moulin allongé sur le côté (windmill), regard suit la main : 6 par côté','Dislocations d\'épaules à l\'élastique, bras tendus : 10','Écartés d\'élastique bras tendus (pull-apart) : 15','Rotations thoraciques à quatre pattes, main derrière la tête : 8 par côté'];
+const MOB_KICK=['Équilibre sur une jambe, bras croisés, yeux fermés : 3 × 20 s par jambe (objectif de Don Heatrick : 20 s)','Teep puis kick lents, une main au mur, orteils agrippés au sol, gainage serré : 6 par jambe, puis 6 à vitesse normale','Kick puis retour en blocage sans poser le pied, et kick suivant : 2 × 30 s par jambe','Clams allongé sur le côté, élastique aux genoux : 2 × 15 par côté','Pas de monstre en élastique (monster walk), genoux vers l\'extérieur : 2 × 10 pas','Kicks hauts progressifs : 10 par jambe, en partant bas et en montant un peu à chaque kick'];
+const MOB_KSTR=['Fléchisseur de hanche en fente basse : 30 s par côté','Ischios, talon sur un banc, dos droit : 30 s par jambe','Adducteurs, debout jambes écartées : 30 s','Grand écart facial assisté : 2 × 30 s','Épaules : écartés d\'élastique bras tendus (pull-apart) : 2 × 15','Épaules : étirement des pectoraux contre un mur : 30 s par côté'];
 const MOB_ANK=['Équilibre sur une jambe, en tournant la tête : 1 min par côté','Montées sur pointe une jambe, descente lente sur une marche : 10 par côté','Petits sauts sur une jambe avant/arrière puis côté : 10 par direction'];
 const sprintDist=w=>w===4?60:w<=3?60:w<=6?80:100;
 const finisher=w=>w<=2?{s:3,d:'200 m'}:w<=4?{s:2,d:'300 m'}:{s:2,d:'400 m',t:'1 à 2 répétitions selon la forme'};
@@ -183,7 +185,8 @@ const PLAN={
   {id:'chev',n:'Chevilles (prévention des entorses)',s:1,tg:'5 min',sub:MOB_ANK,tip:'Appuis et kicks sur un pied : les chevilles encaissent.'},
   {id:'gain',n:'Gainage : planche lestée + latérale',s:2,tg:'30-45 s',rest:60,tip:'Farmer walk avec la kettlebell quand tu l\'as.'},
   {id:'fin',n:'Finisher '+f.d,s:f.s,tg:f.d,rest:210,fin:1,tip:'Repos 3 à 4 min. '+(f.t||'')},
-  {id:'calme',n:'Retour au calme + étirements',s:1,tg:'5-10 min',tip:'1 tour de piste en marchant, puis :',sub:MOB_STAT}]}},
+  {id:'hk',n:'Fin de séance : high kicks',s:1,tg:'12 min',sub:MOB_KICK,tip:'Après la séance, muscles chauds. Lent et propre d\'abord, la vitesse ensuite. Tu peux refaire ce bloc après le Cardio boxe : la souplesse demande 4 à 6 semaines régulières.'},
+  {id:'calme',n:'Étirements + épaules',s:1,tg:'8 min',tip:'1 tour de piste en marchant, puis :',sub:MOB_KSTR}]}},
  5:w=>({t:'Poussée + épaules',when:'7h, à jeun',tags:['Pecs','Épaules','Cou'],ex:[
   {id:'dips',n:'Dips lestés',s:4,tg:'6-10',load:1,rest:120},
   {id:'pomp',n:'Pompes déclinées ou lestées',s:3,tg:'10-15',load:1,rest:90},
@@ -339,6 +342,7 @@ function info(){
  <div class="card"><ul class="l"><li>Chaque semaine, +1 à 2 reps par série. En haut de la fourchette : +1 à 2,5 kg de lest.</li><li>Repos 1 min 30 à 2 min entre les séries.</li><li>Arrête chaque série à 1 ou 2 reps de l'échec.</li><li>Sprints : 60 m (S1-4), 80 m (S5-6), 100 m (S7-8).</li><li>Finisher du jeudi : 3 × 200 m (S1-2), 2 × 300 m (S3-4), 1-2 × 400 m (S5-8).</li><li>Semaine 8 : retests (départ : 10 tractions, 18 dips, 30 pompes).</li></ul></div>
  <h2 class="s">Pause boxe (21 déc → 3 janv)</h2>
  <div class="card">Pas de boxe pendant 2 semaines : 4 séances du lundi au jeudi, une séance facultative le vendredi, repos samedi et dimanche. La séance <b>Cardio boxe</b> remplace la boxe.<ul class="l"><li><b>Les deux semaines :</b> lun. Tirage + épaules, mar. Cardio boxe, mer. Jambes + sprints, jeu. Poussée + épaules, ven. facultatif (course facile 3-5 km + étirements).</li><li>Les jours peuvent s'échanger, tant que les 4 séances sont faites.</li><li>Reprise normale avec la boxe le lundi 4 janvier.</li></ul></div>
+ <h2 class="s">Objectif high kick</h2><div class="card">À la fin de la séance Jambes + sprints (12 min) :<ul class="l">${MOB_KICK.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Puis étirements + épaules (8 min)</b><ul class="l">${MOB_KSTR.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="tip">Sources : Don Heatrick (préparateur physique niveau 4, ex-combattant pro de Muay Thaï), Franchini et Herrera-Valenzuela 2021 (souplesse en sports de combat : dynamique avant, statique 15-30 s après), Evolve MMA, Sean Fagan (Muay Thai Guy).</p></div>
  <h2 class="s">Mobilité pour les kicks</h2>
  <div class="card"><b>Avant la séance (5 min)</b><ul class="l">${MOB_DYN.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Après la séance (8-10 min)</b><ul class="l">${MOB_STAT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  <h2 class="s">Mobilité épaules et hanches</h2><div class="card">5 à 10 min à la fin des séances Tirage et Poussée.<ul class="l">${MOB_SHL.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
