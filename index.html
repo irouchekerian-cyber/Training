@@ -151,10 +151,11 @@ ul.l{margin:6px 0;padding-left:20px}ul.l li{margin:3px 0}
 /* ---------- Programme ---------- */
 const DN=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const DS=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
-const MOB_DYN=['Balancements de jambe avant/arrière et latéraux : 10 par jambe','Cercles de hanche : 10 par côté','Cossack squat : 8 par côté','Kick lent et contrôlé, hanche puis tête : 8 par jambe'];
-const MOB_STAT=['Fente basse (fléchisseur de hanche) : 45 s par côté','Pigeon : 45 s par côté','Grand écart facial assisté : 2 × 45 s','Ischios : 2 × 45 s','Papillon : 2 × 45 s'];
+const MOB_DYN=['Balancements de jambe avant/arrière puis latéraux : 15 par jambe','Cercles de hanche : 10 dans chaque sens','Cossack squat, 2 s en bas : 8 par côté','Spiderman + rotation thoracique (bras vers le plafond) : 5 par côté','Marche de l\'ours (bear crawl), hanches basses : 2 × 10 m','Kick lent et contrôlé, hanche puis tête : 8 par jambe'];
+const MOB_STAT=['Lézard avec rotation du buste : 30 s par côté','Pigeon : 30 s par côté','Papillon : 2 × 30 s','Ischios (jambe tendue, buste vers l\'avant) : 2 × 30 s','Grand écart facial assisté : 2 × 30 s'];
 const MOB_SH='5 à 10 min de mobilité épaules et hanches';
-const MOB_SHL=['Cercles de bras avant puis arrière : 10 par sens','Dislocations d\'épaules à l\'élastique, bras tendus : 10','Étirement des pectoraux contre un mur : 30 s par côté','Rotations thoraciques à quatre pattes : 8 par côté','Fente basse avec rotation du buste : 5 par côté','90/90 des hanches (assis, passer d\'un côté à l\'autre) : 8 passages'];
+const MOB_SHL=['Balle de tennis sur les pectoraux contre un mur : 45 s par côté','Glissements de bras au mur (wall slides) : 10','Moulin allongé sur le côté (windmill), regard suit la main : 6 par côté','Dislocations d\'épaules à l\'élastique, bras tendus : 10','Écartés d\'élastique bras tendus (pull-apart) : 15','Rotations thoraciques à quatre pattes, main derrière la tête : 8 par côté'];
+const MOB_ANK=['Équilibre sur une jambe, en tournant la tête : 1 min par côté','Montées sur pointe une jambe, descente lente sur une marche : 10 par côté','Petits sauts sur une jambe avant/arrière puis côté : 10 par direction'];
 const sprintDist=w=>w===4?60:w<=3?60:w<=6?80:100;
 const finisher=w=>w<=2?{s:3,d:'200 m'}:w<=4?{s:2,d:'300 m'}:{s:2,d:'400 m',t:'1 à 2 répétitions selon la forme'};
 const boxe=d=>({t:'Boxe thaï',when:'Soir',tags:['Technique','Cardio'],ex:[
@@ -179,6 +180,7 @@ const PLAN={
   {id:'bulg',n:'Squat bulgare ou pistol assisté',s:3,tg:'8',load:1,rest:90},
   {id:'pont',n:'Pont fessier une jambe',s:3,tg:'12',rest:60},
   {id:'mol',n:'Mollets',s:3,tg:'15',rest:60},
+  {id:'chev',n:'Chevilles (prévention des entorses)',s:1,tg:'5 min',sub:MOB_ANK,tip:'Appuis et kicks sur un pied : les chevilles encaissent.'},
   {id:'gain',n:'Gainage : planche lestée + latérale',s:2,tg:'30-45 s',rest:60,tip:'Farmer walk avec la kettlebell quand tu l\'as.'},
   {id:'fin',n:'Finisher '+f.d,s:f.s,tg:f.d,rest:210,fin:1,tip:'Repos 3 à 4 min. '+(f.t||'')},
   {id:'calme',n:'Retour au calme + étirements',s:1,tg:'5-10 min',tip:'1 tour de piste en marchant, puis :',sub:MOB_STAT}]}},
@@ -338,8 +340,9 @@ function info(){
  <h2 class="s">Pause boxe (21 déc → 3 janv)</h2>
  <div class="card">Pas de boxe pendant 2 semaines : 4 séances du lundi au jeudi, une séance facultative le vendredi, repos samedi et dimanche. La séance <b>Cardio boxe</b> remplace la boxe.<ul class="l"><li><b>Les deux semaines :</b> lun. Tirage + épaules, mar. Cardio boxe, mer. Jambes + sprints, jeu. Poussée + épaules, ven. facultatif (course facile 3-5 km + étirements).</li><li>Les jours peuvent s'échanger, tant que les 4 séances sont faites.</li><li>Reprise normale avec la boxe le lundi 4 janvier.</li></ul></div>
  <h2 class="s">Mobilité pour les kicks</h2>
- <div class="card"><b>Avant la séance (5 min)</b><ul class="l">${MOB_DYN.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Après la séance et le samedi (8-10 min)</b><ul class="l">${MOB_STAT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="card"><b>Avant la séance (5 min)</b><ul class="l">${MOB_DYN.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Après la séance (8-10 min)</b><ul class="l">${MOB_STAT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  <h2 class="s">Mobilité épaules et hanches</h2><div class="card">5 à 10 min à la fin des séances Tirage et Poussée.<ul class="l">${MOB_SHL.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <h2 class="s">Chevilles</h2><div class="card">5 min dans la séance Jambes + sprints.<ul class="l">${MOB_ANK.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="tip">Exercices tirés des conseils de préparateurs de sports de combat : Evolve MMA, Boxing Science, Ubud Muay Thai, Mend (kiné, entorses en Muay Thaï).</p></div>
  <h2 class="s">Cou</h2><div class="card">3 fois par semaine, 5 à 10 min après la séance : ponts de lutte, résistance avec la main ou l'élastique. Progression douce, jamais de douleur, jamais de kettlebell sur le cou.</div>
  <h2 class="s">Nutrition</h2><div class="card"><ul class="l"><li><b>Avant 7h :</b> à jeun, eau et éventuellement un café.</li><li><b>Après :</b> gros petit-déjeuner protéiné.</li><li><b>Protéines :</b> 1,6 à 2 g par kg de poids de corps par jour.</li></ul></div>
  <h2 class="s">Matériel</h2><div class="card"><b>Disponible :</b> barre de traction, ceinture de lest, parpaings, élastique jaune.<br><b>À acheter :</b> 2 à 3 élastiques de résistances différentes, une kettlebell de 12 à 16 kg (gainage, farmer walk).</div>
