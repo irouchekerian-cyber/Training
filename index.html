@@ -195,6 +195,20 @@ const PLAN={
   {id:'mob6',n:'Étirements statiques',s:1,tg:'8-10 min',sub:MOB_STAT}]}),
  0:()=>null
 };
+/* ---------- Pause boxe (vacances de fin d'année) ---------- */
+const PAUSE={from:'2026-12-21',to:'2027-01-03'};
+const cardioBoxe=()=>({t:'Cardio boxe',when:'Jour au choix',tags:['Cardio','Technique','Cou'],ex:[
+ {id:'mobdyn',n:'Échauffement kicks',s:1,tg:'5 min',sub:MOB_DYN},
+ {id:'corde',n:'Corde à sauter',s:5,tg:'2 min',sec:1,rest:60,tip:'Rythme régulier sur l\'avant du pied. Pas de corde : jumping jacks ou pas chassés en garde.'},
+ {id:'shadow',n:'Shadow-boxing',s:5,tg:'3 min',sec:1,rest:60,tip:'Garde haute tout le round. Rounds 1-2 : technique (jab, direct, low kick). Rounds 3-4 : enchaînements poings, kick, genou. Round 5 : à fond.'},
+ {id:'fract',n:'Fractionné 30 s à fond / 30 s lent',s:8,tg:'30 s',sec:1,rest:30,tip:'Course, montées de genoux ou kicks alternés rapides. 30 s de récup en marchant.'},
+ {id:'gainC',n:'Gainage : planche + latérale',s:2,tg:'30-45 s',sec:1,rest:60},
+ {id:'couC',n:'Cou',s:2,tg:'10-15',rest:60,tip:'Ponts de lutte ou résistance main/élastique. Jamais de douleur.'},
+ {id:'mobstat',n:'Étirements statiques',s:1,tg:'8-10 min',sub:MOB_STAT}]});
+const PAUSE_DAYS={'2026-12-21':2,'2026-12-22':'c','2026-12-23':4,'2026-12-24':5,'2026-12-25':'o','2026-12-28':2,'2026-12-29':'c','2026-12-30':4,'2026-12-31':5,'2027-01-01':'o'};
+const optionnel=w=>({...PLAN[6](w),t:'Facultatif : endurance + mobilité',when:'Si tu as envie',opt:1});
+const inPause=k=>k>=PAUSE.from&&k<=PAUSE.to;
+const dayFn=k=>{if(inPause(k)){const p=PAUSE_DAYS[k];return p==='c'?cardioBoxe:p==='o'?optionnel:p!=null?w=>({...PLAN[p](w),when:'Jour au choix'}):null}return PLAN[parse(k).getDay()]};
 const PHASE=[
  {w:[1,2],n:'Mise en route',t:'Commence en bas des fourchettes de reps. Finisher : 3 × 200 m.'},
  {w:[3,4],n:'Montée',t:'Semaine 3 : +1 à 2 reps par série. Semaine 4 allégée : une série de moins par exercice, pas d\'échec. Finisher : 2 × 300 m.'},
@@ -256,7 +270,7 @@ async function flush(){if(!col)return;const ids=[...dirty];dirty.clear();
 
 /* ---------- Rendu ---------- */
 const $=id=>document.getElementById(id);
-function sessFor(date){const d=parse(date);const w=weekOf(S.start,d);const fn=PLAN[d.getDay()];let s=fn?fn(Math.min(Math.max(w,1),8)):null;
+function sessFor(date){const d=parse(date);const w=weekOf(S.start,d);const fn=dayFn(date);let s=fn?fn(Math.min(Math.max(w,1),8)):null;
  if(s&&w===4)s={...s,ex:s.ex.map(e=>e.s>2?{...e,s:e.s-1}:e)};return{s,w,d}}
 function progress(date){const{s}=sessFor(date);if(!s)return 0;const L=S.logs[date];if(!L)return 0;if(L.fin)return 1;
  let t=0,c=0;s.ex.forEach(e=>{t+=e.s;c+=(L.done[e.id]||[]).filter(Boolean).length});return t?c/t:0}
@@ -271,21 +285,22 @@ function header(){
  const tw=weekOf(S.start,today());
  $('wbar').innerHTML=Array.from({length:8},(_,i)=>`<i class="${i+1<tw?'on':i+1===tw?'cur':''}"></i>`).join('');
  const m=monday(vd),td=iso(today());
- $('days').innerHTML=Array.from({length:7},(_,i)=>{const d=addD(m,i),k=iso(d),fn=PLAN[d.getDay()],s=fn?fn(1):null;
-  const lbl=s?(s.t.startsWith('Boxe')?'Boxe':s.t.split(' ')[0]):'Repos';
+ $('days').innerHTML=Array.from({length:7},(_,i)=>{const d=addD(m,i),k=iso(d),fn=dayFn(k),s=fn?fn(1):null;
+  const lbl=s?(s.opt?'Option':s.t.startsWith('Boxe')?'Boxe':s.t.split(' ')[0]):'Repos';
   return`<button data-d="${k}" aria-pressed="${k===view.date}" class="${k===td?'today':''} ${progress(k)>=1?'done':''}">${DS[d.getDay()]} ${d.getDate()}<small>${esc(lbl)}</small></button>`}).join('');
 }
 
 function jour(){
  const{s,w,d}=sessFor(view.date);const L=S.logs[view.date]||{done:{},w:{},r:{},note:'',fin:0};const el=$('jour');
  const nav=`<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn g" data-wk="-7" aria-label="Semaine précédente">‹ Sem.</button><button class="btn g" data-go="today" style="flex:1">Aujourd'hui</button><button class="btn g" data-wk="7" aria-label="Semaine suivante">Sem. ›</button></div>`;
- if(!s){el.innerHTML=nav+`<div class="rest"><h2>Repos</h2><p>${esc(fmt(d))}</p><p class="tip">Récupère, mange bien (1,6 à 2 g de protéines par kg) et dors. La progression se fait aujourd'hui.</p></div>`;return}
+ if(!s){el.innerHTML=nav+`<div class="rest"><h2>Repos</h2><p>${esc(fmt(d))}</p>${inPause(view.date)?'<p class="note r" style="text-align:left"><b>Pause boxe jusqu\'au 3 janvier.</b> 4 séances du lundi au jeudi, facultatif le vendredi, week-end off.</p>':''}<p class="tip">Récupère, mange bien (1,6 à 2 g de protéines par kg) et dors. La progression se fait aujourd'hui.</p></div>`;return}
  const notes=[];
  if(w<1)notes.push(['r','Le programme commence le '+fmt(parse(S.start))+'. Tu peux changer la date de départ dans Guide.']);
  else if(w>8)notes.push(['r','Les 8 semaines sont terminées. Refais tes tests et lance un nouveau cycle depuis Guide.']);
  else{notes.push(['',`<b>Semaine ${w} · ${phaseOf(w).n}.</b> ${phaseOf(w).t}`]);
   if(w===8&&(d.getDay()===2||d.getDay()===5))notes.push(['r','<b>Retests cette semaine :</b> tractions, dips et pompes max en une série. Note-les dans Progrès.'])}
- if(d.getDay()===4)notes.push(['r','Évite le 400 m la veille d\'une séance de boxe.']);
+ if(inPause(view.date))notes.unshift(['r','<b>Pause boxe jusqu\'au 3 janvier.</b> 4 séances du lundi au jeudi, une séance facultative le vendredi, repos samedi et dimanche. Tu peux échanger les séances entre elles : ouvre simplement la séance prévue et coche-la.']);
+ if(d.getDay()===4&&!inPause(view.date))notes.push(['r','Évite le 400 m la veille d\'une séance de boxe.']);
  if(s.when.includes('jeun'))notes.push(['','À jeun : de l\'eau, éventuellement un café. Gros petit-déjeuner protéiné après.']);
  el.innerHTML=nav+`<div class="sess"><h2>${esc(s.t)}</h2><div class="meta"><span class="tag b">${esc(DN[d.getDay()])} · ${esc(s.when)}</span>${s.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`+
  notes.map(([c,t])=>`<p class="note ${c}">${t}</p>`).join('')+
@@ -303,7 +318,7 @@ function prog(){
  const tw=Math.min(Math.max(weekOf(S.start,today()),1),8);
  const best=id=>{const r=S.recs.filter(x=>x.ex===id);return r.length?r.reduce((a,b)=>id==='400'?(b.v<a.v?b:a):(b.v>a.v?b:a)):null};
  const big=RECS.slice(0,3).map(r=>{const b=best(r.id);const v=b?b.v:r.start;const diff=b?b.v-r.start:0;return`<div><b>${esc(v)}</b><small>${esc(r.n)}</small><em>${diff>0?'+'+diff+' depuis le départ':'départ : '+r.start}</em></div>`}).join('');
- const weeks=Array.from({length:8},(_,i)=>{const m=addD(parse(S.start),i*7);let t=0,c=0;for(let k=0;k<7;k++){const d=iso(addD(m,k));if(sessFor(d).s){t++;if(progress(d)>=1)c++}}return{c,t}});
+ const weeks=Array.from({length:8},(_,i)=>{const m=addD(parse(S.start),i*7);let t=0,c=0;for(let k=0;k<7;k++){const d=iso(addD(m,k));if(sessFor(d).s&&!sessFor(d).s.opt){t++;if(progress(d)>=1)c++}}return{c,t}});
  const recRows=RECS.map(r=>{const list=S.recs.filter(x=>x.ex===r.id).sort((a,b)=>a.d<b.d?-1:1);if(!list.length&&!r.start)return'';
   const all=(r.start?[{d:'Départ',v:r.start,start:1}]:[]).concat(list);const mx=Math.max(...all.map(x=>x.v))||1;
   return`<div class="card"><h3 style="font-size:20px;font-weight:500">${esc(r.n)} <span class="tip">(${r.u})</span></h3>${all.slice(-6).map(x=>`<div class="row"><span>${x.start?'Départ':esc(parse(x.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))}</span><div class="bar"><i class="${x.start?'b':''}" style="width:${Math.max(4,x.v/mx*100)}%"></i></div><b>${esc(x.v)}</b></div>`).join('')}</div>`}).join('');
@@ -319,6 +334,8 @@ function info(){
  $('info').innerHTML=`<h2 class="s" style="margin-top:4px">Progression sur 8 semaines</h2>
  <div class="ph">${PHASE.map(p=>`<div class="${tw>=p.w[0]&&tw<=p.w[1]?'cur':''}"><b>S${p.w[0]}-${p.w[1]}</b>${esc(p.n)}</div>`).join('')}</div>
  <div class="card"><ul class="l"><li>Chaque semaine, +1 à 2 reps par série. En haut de la fourchette : +1 à 2,5 kg de lest.</li><li>Repos 1 min 30 à 2 min entre les séries.</li><li>Arrête chaque série à 1 ou 2 reps de l'échec.</li><li>Sprints : 60 m (S1-4), 80 m (S5-6), 100 m (S7-8).</li><li>Finisher du jeudi : 3 × 200 m (S1-2), 2 × 300 m (S3-4), 1-2 × 400 m (S5-8).</li><li>Semaine 8 : retests (départ : 10 tractions, 18 dips, 30 pompes).</li></ul></div>
+ <h2 class="s">Pause boxe (21 déc → 3 janv)</h2>
+ <div class="card">Pas de boxe pendant 2 semaines : 4 séances du lundi au jeudi, une séance facultative le vendredi, repos samedi et dimanche. La séance <b>Cardio boxe</b> remplace la boxe.<ul class="l"><li><b>Les deux semaines :</b> lun. Tirage + épaules, mar. Cardio boxe, mer. Jambes + sprints, jeu. Poussée + épaules, ven. facultatif (course facile 3-5 km + étirements).</li><li>Les jours peuvent s'échanger, tant que les 4 séances sont faites.</li><li>Reprise normale avec la boxe le lundi 4 janvier.</li></ul></div>
  <h2 class="s">Mobilité pour les kicks</h2>
  <div class="card"><b>Avant la séance (5 min)</b><ul class="l">${MOB_DYN.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Après la séance et le samedi (8-10 min)</b><ul class="l">${MOB_STAT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  <h2 class="s">Cou</h2><div class="card">3 fois par semaine, 5 à 10 min après la séance : ponts de lutte, résistance avec la main ou l'élastique. Progression douce, jamais de douleur, jamais de kettlebell sur le cou.</div>
