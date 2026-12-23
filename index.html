@@ -221,10 +221,17 @@ const cardioBoxe=()=>({t:'Cardio boxe',when:'Jour au choix',tags:['Cardio','Tech
  {id:'couC',n:'Cou',s:2,tg:'10-15',rest:60,tip:'Ponts de lutte ou résistance main/élastique. Jamais de douleur.'},
  {id:'hk',n:'Fin de séance : high kicks',s:1,tg:'12 min',sub:MOB_KICK,tip:'Muscles chauds : c\'est le moment. Lent et propre d\'abord, la vitesse ensuite.'},
  {id:'calme',n:'Étirements + épaules',s:1,tg:'8 min',sub:MOB_KSTR}]});
-const PAUSE_DAYS={'2026-12-21':2,'2026-12-22':'c','2026-12-23':4,'2026-12-24':5,'2026-12-25':'o','2026-12-28':2,'2026-12-29':'c','2026-12-30':4,'2026-12-31':5,'2027-01-01':'o'};
+const MOB_HKS=['Équilibre sur une jambe, bras croisés, yeux fermés : 2 × 20 s par jambe','Kicks hauts progressifs : 10 par jambe, en montant un peu à chaque kick','Fléchisseur de hanche en fente basse : 30 s par côté','Ischios, talon sur un banc, dos droit : 30 s par jambe','Adducteurs, debout jambes écartées : 30 s','Grand écart facial assisté : 2 × 30 s'];
+const cardioJambes=w=>{const sd=sprintDist(w);return{t:'Cardio + sprints',when:'Piste, jour au choix',tags:['Cardio','Puissance','High kicks'],ex:[
+ {id:'echauf',n:'Échauffement',s:1,tg:'10 min',sub:MOB_DYN,tip:'2 tours lents, puis l\'échauffement kicks.'},
+ {id:'shadow',n:'Shadow-boxing',s:3,tg:'2 min',sec:1,rest:60,tip:'Garde haute. Round 1 technique, round 2 enchaînements poings, kick, genou, round 3 à fond.'},
+ {id:'fract',n:'Conditionnement : 30 s à fond / 30 s lent',s:6,tg:'30 s',sec:1,rest:30,tip:'Rounds 1-2 montées de genoux, 3-4 mountain climbers, 5-6 burpees. Récup de 30 s en marchant.'},
+ {id:'sprint',n:'Sprints à fond',s:4,tg:sd+' m',rest:120,tip:'Repos 2 min complet entre chaque sprint.'},
+ {id:'hks',n:'Étirements high kicks',s:1,tg:'10 min',sub:MOB_HKS,tip:'1 tour de piste en marchant, puis :'}]}};
+const PAUSE_DAYS={'2026-12-21':2,'2026-12-22':'c','2026-12-23':'cj','2026-12-24':5,'2026-12-25':'o','2026-12-28':2,'2026-12-29':'cj','2026-12-31':5,'2027-01-01':'o'};
 const optionnel=w=>({...PLAN[6](w),t:'Facultatif : endurance + mobilité',when:'Si tu as envie',opt:1});
 const inPause=k=>k>=PAUSE.from&&k<=PAUSE.to;
-const dayFn=k=>{if(inPause(k)){const p=PAUSE_DAYS[k];return p==='c'?cardioBoxe:p==='o'?optionnel:p!=null?w=>{const x=PLAN[p](w);return{...x,when:'Jour au choix',ex:x.ex.filter(e=>!e.id.startsWith('mobr'))}}:null}return PLAN[parse(k).getDay()]};
+const dayFn=k=>{if(inPause(k)){const p=PAUSE_DAYS[k];return p==='c'?cardioBoxe:p==='cj'?cardioJambes:p==='o'?optionnel:p!=null?w=>{const x=PLAN[p](w);return{...x,when:'Jour au choix',ex:x.ex.filter(e=>!e.id.startsWith('mobr'))}}:null}return PLAN[parse(k).getDay()]};
 const PHASE=[
  {w:[1,2],n:'Mise en route',t:'Commence en bas des fourchettes de reps. Finisher : 3 × 200 m.'},
  {w:[3,4],n:'Montée',t:'Semaine 3 : +1 à 2 reps par série. Semaine 4 allégée : une série de moins par exercice, pas d\'échec. Finisher : 2 × 300 m.'},
@@ -309,13 +316,13 @@ function header(){
 function jour(){
  const{s,w,d}=sessFor(view.date);const L=S.logs[view.date]||{done:{},w:{},r:{},note:'',fin:0};const el=$('jour');
  const nav=`<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn g" data-wk="-7" aria-label="Semaine précédente">‹ Sem.</button><button class="btn g" data-go="today" style="flex:1">Aujourd'hui</button><button class="btn g" data-wk="7" aria-label="Semaine suivante">Sem. ›</button></div>`;
- if(!s){el.innerHTML=nav+`<div class="rest"><h2>Repos</h2><p>${esc(fmt(d))}</p>${inPause(view.date)?'<p class="note r" style="text-align:left"><b>Pause boxe jusqu\'au 3 janvier.</b> 4 séances du lundi au jeudi, facultatif le vendredi, week-end off.</p>':''}<p class="tip">Récupère, mange bien (1,6 à 2 g de protéines par kg) et dors. La progression se fait aujourd'hui.</p></div>`;return}
+ if(!s){el.innerHTML=nav+`<div class="rest"><h2>Repos</h2><p>${esc(fmt(d))}</p>${inPause(view.date)?'<p class="note r" style="text-align:left"><b>Pause boxe jusqu\'au 3 janvier.</b> Séances plus courtes : cardio et sprints regroupés, facultatif le vendredi, week-end off.</p>':''}<p class="tip">Récupère, mange bien (1,6 à 2 g de protéines par kg) et dors. La progression se fait aujourd'hui.</p></div>`;return}
  const notes=[];
  if(w<1)notes.push(['r','Le programme commence le '+fmt(parse(S.start))+'. Tu peux changer la date de départ dans Guide.']);
  else if(w>8)notes.push(['r','Les 8 semaines sont terminées. Refais tes tests et lance un nouveau cycle depuis Guide.']);
  else{notes.push(['',`<b>Semaine ${w} · ${phaseOf(w).n}.</b> ${phaseOf(w).t}`]);
   if(w===8&&(d.getDay()===2||d.getDay()===5))notes.push(['r','<b>Retests cette semaine :</b> tractions, dips et pompes max en une série. Note-les dans Progrès.'])}
- if(inPause(view.date))notes.unshift(['r','<b>Pause boxe jusqu\'au 3 janvier.</b> 4 séances du lundi au jeudi, une séance facultative le vendredi, repos samedi et dimanche. Tu peux échanger les séances entre elles : ouvre simplement la séance prévue et coche-la.']);
+ if(inPause(view.date))notes.unshift(['r','<b>Pause boxe jusqu\'au 3 janvier.</b> Séances raccourcies : le cardio et les sprints sont regroupés en une séance. Facultatif le vendredi, repos samedi et dimanche. Tu peux échanger les séances entre elles : ouvre simplement la séance prévue et coche-la.']);
  if(d.getDay()===4&&!inPause(view.date))notes.push(['r','Évite le 400 m la veille d\'une séance de boxe.']);
  if(s.when.includes('jeun'))notes.push(['','À jeun : de l\'eau, éventuellement un café. Gros petit-déjeuner protéiné après.']);
  el.innerHTML=nav+`<div class="sess"><h2>${esc(s.t)}</h2><div class="meta"><span class="tag b">${esc(DN[d.getDay()])} · ${esc(s.when)}</span>${s.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`+
@@ -351,7 +358,7 @@ function info(){
  <div class="ph">${PHASE.map(p=>`<div class="${tw>=p.w[0]&&tw<=p.w[1]?'cur':''}"><b>S${p.w[0]}-${p.w[1]}</b>${esc(p.n)}</div>`).join('')}</div>
  <div class="card"><ul class="l"><li>Chaque semaine, +1 à 2 reps par série. En haut de la fourchette : +1 à 2,5 kg de lest.</li><li>Repos 1 min 30 à 2 min entre les séries.</li><li>Arrête chaque série à 1 ou 2 reps de l'échec.</li><li>Sprints : 60 m (S1-4), 80 m (S5-6), 100 m (S7-8).</li><li>Finisher du jeudi : 3 × 200 m (S1-2), 2 × 300 m (S3-4), 1-2 × 400 m (S5-8).</li><li>Semaine 8 : retests (départ : 10 tractions, 18 dips, 30 pompes).</li></ul></div>
  <h2 class="s">Pause boxe (21 déc → 3 janv)</h2>
- <div class="card">Pas de boxe pendant 2 semaines : 4 séances du lundi au jeudi, une séance facultative le vendredi, repos samedi et dimanche. La séance <b>Cardio boxe</b> remplace la boxe.<ul class="l"><li><b>Les deux semaines :</b> lun. Tirage + épaules, mar. Cardio boxe, mer. Jambes + sprints, jeu. Poussée + épaules, ven. facultatif (course facile 3-5 km + étirements).</li><li>Les jours peuvent s'échanger, tant que les 4 séances sont faites.</li><li>Reprise normale avec la boxe le lundi 4 janvier.</li></ul></div>
+ <div class="card">Pas de boxe pendant 2 semaines, avec des séances raccourcies : la séance <b>Cardio + sprints</b> regroupe échauffement, 3 rounds de shadow, conditionnement (genoux, mountain climbers, burpees), sprints et étirements high kicks. Facultatif le vendredi, repos samedi et dimanche.<ul class="l"><li><b>Semaine du 21 :</b> lun. Tirage, mar. Cardio boxe, mer. Cardio + sprints, jeu. Poussée.</li><li><b>Semaine du 28 :</b> lun. Tirage, mar. Cardio + sprints, mer. repos, jeu. Poussée.</li><li>Les jours peuvent s'échanger.</li><li>Reprise normale avec la boxe le lundi 4 janvier.</li></ul></div>
  <h2 class="s">Objectif high kick</h2><div class="card">À la fin de la séance Jambes + sprints (12 min) :<ul class="l">${MOB_KICK.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Puis étirements + épaules (8 min)</b><ul class="l">${MOB_KSTR.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="tip">Sources : Don Heatrick (préparateur physique niveau 4, ex-combattant pro de Muay Thaï), Franchini et Herrera-Valenzuela 2021 (souplesse en sports de combat : dynamique avant, statique 15-30 s après), Evolve MMA, Sean Fagan (Muay Thai Guy).</p></div>
  <h2 class="s">Mobilité pour les kicks</h2>
  <div class="card"><b>Avant la séance (5 min)</b><ul class="l">${MOB_DYN.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Après la séance (8-10 min)</b><ul class="l">${MOB_STAT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
